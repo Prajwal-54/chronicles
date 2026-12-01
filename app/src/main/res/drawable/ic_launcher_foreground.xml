@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Stylized 'C' for Chronicles -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M35,54 C35,43.5 43.5,35 54,35 C64.5,35 73,43.5 73,54 C73,64.5 64.5,73 54,73"
+        android:strokeWidth="6"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+
+    <!-- A small tick mark inside signifying "Done/Todo" -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M50,54 l3,3 l6,-6"
+        android:strokeWidth="2.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- A small notebook line detail -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M48,64 h12"
+        android:strokeWidth="1.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+
+</vector>
