@@ -16,4 +16,15 @@ class Converters {
     fun dateToTimestamp(date: LocalDateTime?): String? {
         return date?.format(formatter)
     }
+    
+    @TypeConverter
+    fun fromIntSet(set: Set<Int>?): String? {
+        return set?.joinToString(",")
+    }
+    
+    @TypeConverter
+    fun toIntSet(value: String?): Set<Int>? {
+        if (value.isNullOrEmpty()) return emptySet()
+        return value.split(",").mapNotNull { it.toIntOrNull() }.toSet()
+    }
 }

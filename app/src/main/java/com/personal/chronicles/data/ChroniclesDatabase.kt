@@ -5,13 +5,14 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import com.personal.chronicles.model.Alarm
 import com.personal.chronicles.model.Expense
 import com.personal.chronicles.model.ExpenseEvent
 import com.personal.chronicles.model.Note
 import com.personal.chronicles.model.Todo
 
 @Database(
-    entities = [Note::class, Todo::class, Expense::class, ExpenseEvent::class],
+    entities = [Note::class, Todo::class, Expense::class, ExpenseEvent::class, Alarm::class],
     version = 4,
     exportSchema = false
 )
@@ -21,6 +22,7 @@ abstract class ChroniclesDatabase : RoomDatabase() {
     abstract fun todoDao(): TodoDao
     abstract fun expenseDao(): ExpenseDao
     abstract fun expenseEventDao(): ExpenseEventDao
+    abstract fun alarmDao(): AlarmDao
 
     companion object {
         @Volatile

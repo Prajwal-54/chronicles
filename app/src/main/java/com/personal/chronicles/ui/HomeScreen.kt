@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.ListAlt
@@ -38,7 +39,8 @@ import androidx.compose.ui.unit.sp
 fun HomeScreen(
 	onNotesClick: () -> Unit,
 	onTodoClick: () -> Unit,
-	onExpenseClick: () -> Unit
+	onExpenseClick: () -> Unit,
+	onAlarmClick: () -> Unit
 ) {
 	Box(
 		modifier = Modifier
@@ -119,6 +121,15 @@ fun HomeScreen(
 				icon = Icons.Default.AccountBalanceWallet,
 				color = MaterialTheme.colorScheme.tertiary,
 				onClick = onExpenseClick
+			)
+			
+			Spacer(modifier = Modifier.height(12.dp))
+			FeatureCard(
+				title = "Alarms",
+				description = "Set recurring alarms and wake-up schedules.",
+				icon = Icons.Default.AccessTime, // or Icons.Default.Alarm
+				color = MaterialTheme.colorScheme.tertiary,
+				onClick = onAlarmClick
 			)
 			
 			Spacer(modifier = Modifier.height(48.dp))
