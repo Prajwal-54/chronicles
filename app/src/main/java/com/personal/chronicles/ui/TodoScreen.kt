@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -194,7 +195,7 @@ fun TodoCard(
 	Surface(
 		modifier = Modifier
 			.fillMaxWidth()
-			.height(150.dp)
+			.heightIn(min = 160.dp)
 			.clip(MaterialTheme.shapes.large)
 			.combinedClickable(
 				onClick = onClick,
@@ -213,81 +214,86 @@ fun TodoCard(
 	) {
 		Column(
 			modifier = Modifier
-				.padding(16.dp)
-				.fillMaxSize()
+				.padding(14.dp)
+				.fillMaxSize(),
+			verticalArrangement = Arrangement.SpaceBetween
 		) {
-			Row(
-				verticalAlignment = Alignment.Top,
-				modifier = Modifier.fillMaxWidth()
-			) {
-				IconButton(
-					onClick = onToggle,
-					modifier = Modifier
-						.size(24.dp)
-						.offset(y = (-4).dp)
+			Column {
+				Row(
+					verticalAlignment = Alignment.Top,
+					modifier = Modifier.fillMaxWidth()
 				) {
-					Icon(
-						imageVector = if (todo.isCompleted) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
-						contentDescription = "Toggle Complete",
-						tint = if (todo.isCompleted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-						modifier = Modifier.size(20.dp)
+					IconButton(
+						onClick = onToggle,
+						modifier = Modifier
+							.size(22.dp)
+							.offset(y = (-2).dp)
+					) {
+						Icon(
+							imageVector = if (todo.isCompleted) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
+							contentDescription = "Toggle Complete",
+							tint = if (todo.isCompleted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+							modifier = Modifier.size(18.dp)
+						)
+					}
+					Spacer(modifier = Modifier.width(6.dp))
+					Text(
+						text = todo.title,
+						style = MaterialTheme.typography.titleSmall,
+						fontWeight = FontWeight.Bold,
+						maxLines = 2,
+						overflow = TextOverflow.Ellipsis,
+						textDecoration = if (todo.isCompleted) TextDecoration.LineThrough else null,
+						lineHeight = 18.sp
 					)
 				}
-				Spacer(modifier = Modifier.width(8.dp))
-				Text(
-					text = todo.title,
-					style = MaterialTheme.typography.titleMedium,
-					fontWeight = FontWeight.Bold,
-					maxLines = 2,
-					overflow = TextOverflow.Ellipsis,
-					textDecoration = if (todo.isCompleted) TextDecoration.LineThrough else null,
-					modifier = Modifier.weight(1f),
-					lineHeight = 20.sp
-				)
-			}
-			
-			Spacer(modifier = Modifier.height(8.dp))
-			
-			if (todo.description.isNotEmpty()) {
-				Text(
-					text = todo.description,
-					style = MaterialTheme.typography.bodySmall,
-					color = MaterialTheme.colorScheme.onSurfaceVariant,
-					maxLines = 2,
-					overflow = TextOverflow.Ellipsis,
-					textDecoration = if (todo.isCompleted) TextDecoration.LineThrough else null,
-					modifier = Modifier.weight(1f)
-				)
-			} else {
-				Spacer(modifier = Modifier.weight(1f))
-			}
-			
-			Spacer(modifier = Modifier.height(4.dp))
-			Row {
-				Icon(
-					if (todo.isReminderSet) Icons.Default.AlarmOn else Icons.Default.AlarmOff,
-					contentDescription = null,
-					modifier = Modifier.size(18.dp)
-				)
-				Spacer(modifier = Modifier.width(4.dp))
-				if (todo.isReminderSet)
+				
+				if (todo.description.isNotEmpty()) {
+					Spacer(modifier = Modifier.height(4.dp))
 					Text(
-						text = todo.deadLine.format(timeFormatter) + " " + todo.deadLine.format(
-							dateFormatter
-						),
-						style = MaterialTheme.typography.labelSmall,
-						color = MaterialTheme.colorScheme.outline,
-						fontWeight = FontWeight.Medium
+						text = todo.description,
+						style = MaterialTheme.typography.bodySmall,
+						color = MaterialTheme.colorScheme.onSurfaceVariant,
+						maxLines = 2,
+						overflow = TextOverflow.Ellipsis,
+						textDecoration = if (todo.isCompleted) TextDecoration.LineThrough else null,
+						fontSize = 12.sp,
+						lineHeight = 15.sp
 					)
+				}
 			}
-			Spacer(modifier = Modifier.height(8.dp))
 			
-			Text(
-				text = "last edit: ${todo.timestamp.format(formatter)}",
-				style = MaterialTheme.typography.labelSmall,
-				color = MaterialTheme.colorScheme.outline,
-				fontWeight = FontWeight.Medium
-			)
+			Column {
+				Spacer(modifier = Modifier.height(8.dp))
+				Row(verticalAlignment = Alignment.CenterVertically) {
+					Icon(
+						if (todo.isReminderSet) Icons.Default.AlarmOn else Icons.Default.AlarmOff,
+						contentDescription = null,
+						modifier = Modifier.size(16.dp),
+						tint = MaterialTheme.colorScheme.outline
+					)
+					Spacer(modifier = Modifier.width(4.dp))
+					if (todo.isReminderSet) {
+						Text(
+							text = todo.deadLine.format(timeFormatter) + " " + todo.deadLine.format(dateFormatter),
+							style = MaterialTheme.typography.labelSmall,
+							color = MaterialTheme.colorScheme.outline,
+							fontWeight = FontWeight.Medium,
+							fontSize = 10.sp,
+							maxLines = 1,
+							overflow = TextOverflow.Ellipsis
+						)
+					}
+				}
+				Spacer(modifier = Modifier.height(4.dp))
+				Text(
+					text = "last edit: ${todo.timestamp.format(formatter)}",
+					style = MaterialTheme.typography.labelSmall,
+					color = MaterialTheme.colorScheme.outline,
+					fontWeight = FontWeight.Medium,
+					fontSize = 10.sp
+				)
+			}
 		}
 	}
 }

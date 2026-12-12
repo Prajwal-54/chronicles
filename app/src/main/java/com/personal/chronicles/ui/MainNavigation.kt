@@ -11,6 +11,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.personal.chronicles.managers.ScheduleManager
+import com.personal.chronicles.model.Alarm
 import com.personal.chronicles.model.Expense
 import com.personal.chronicles.model.ExpenseEvent
 import com.personal.chronicles.model.Note
@@ -29,6 +30,7 @@ fun MainNavigation(
 	
 	val notes by viewModel.allNotes.collectAsState()
 	val todos by viewModel.allTodos.collectAsState()
+	val alarms by viewModel.allAlarms.collectAsState()
 	val eventsWithTotals by viewModel.allExpenseEventsWithTotals.collectAsState()
 	
 	NavHost(navController = navController, startDestination = "home") {
@@ -36,7 +38,8 @@ fun MainNavigation(
 			HomeScreen(
 				onNotesClick = { navController.navigate("notes") },
 				onTodoClick = { navController.navigate("todo") },
-				onExpenseClick = { navController.navigate("expense") }
+				onExpenseClick = { navController.navigate("expense") },
+				onAlarmClick = { navController.navigate("alarm") }
 			)
 		}
 		
@@ -89,14 +92,14 @@ fun MainNavigation(
 						schedulerManager.cancelReminder(todo.id.hashCode())
 					viewModel.saveTodo(
 						todo.copy(
-							isReminderSet = if(!todo.isCompleted && todo.isReminderSet) false else todo.isReminderSet,
+							isReminderSet = if (!todo.isCompleted && todo.isReminderSet) false else todo.isReminderSet,
 							isCompleted = !todo.isCompleted
 						)
 					)
 				},
 				onDeleteTodo = { todo ->
-					viewModel.deleteTodo(todo)
 					schedulerManager.cancelReminder(todo.id.hashCode())
+					viewModel.deleteTodo(todo)
 				}
 			
 			)
@@ -263,11 +266,98 @@ fun MainNavigation(
 				}
 			)
 		}
+		
+		composable("alarm") {
+			AlarmScreen(
+				alarms = alarms,
+				onBackClick = { navController.popBackStack() },
+				onAddAlarmClick = { navController.navigate("edit_alarm") },
+				onAlarmClick = { alarm -> navController.navigate("edit_alarm?alarmId=${alarm.id}") },
+				onToggleAlarm = { alarm ->
+					viewModel.saveAlarm(alarm.copy(isEnabled = !alarm.isEnabled))
+					
+					val updatedAlarm = alarm.copy(isEnabled = !alarm.isEnabled)
+					viewModel.saveAlarm(updatedAlarm)
+					
+					if (updatedAlarm.isEnabled) {
+						schedulerManager.scheduleAlarm(
+							requestCode = updatedAlarm.id.hashCode(),
+							hour = updatedAlarm.hour,
+							minute = updatedAlarm.minute,
+							repeatDays = updatedAlarm.repeatDays,
+							label = updatedAlarm.label,
+							alarmId = updatedAlarm.id,
+							isVibrate = updatedAlarm.isVibrate
+						)
+					} else {
+						schedulerManager.cancelAlarm(updatedAlarm.id.hashCode())
+					}
+				},
+				onDeleteAlarm = { alarm ->
+					schedulerManager.cancelAlarm(alarm.id.hashCode())
+					viewModel.deleteAlarm(alarm)
+				}
+			
+			)
+		}
+		
+		composable(
+			route = "edit_alarm?alarmId={alarmId}",
+			arguments = listOf(
+				navArgument("alarmId") {
+					type = NavType.StringType
+					nullable = true
+					defaultValue = null
+				},
+			),
+		) { backStackEntry ->
+			val alarmId = backStackEntry.arguments?.getString("alarmId")
+			val existingAlarm = alarms.find { it.id == alarmId }
+			EditAlarmScreen(
+				alarm = existingAlarm,
+				onBackClick = { navController.popBackStack() },
+				onSaveClick = { label, hour, minute, repeatDays, isVibrate ->
+					val alarm = existingAlarm?.copy(
+						label = label,
+						hour = hour,
+						minute = minute,
+						repeatDays = repeatDays,
+						isVibrate = isVibrate
+					) ?: Alarm(
+						label = label,
+						hour = hour,
+						minute = minute,
+						repeatDays = repeatDays,
+						isVibrate = isVibrate
+					)
+					viewModel.saveAlarm(alarm)
+					val hasPermission = checkForPermission()
+					if (!hasPermission)
+						log("Permission not granted for notification !")
+					else {
+						if (alarm.isEnabled) {
+							schedulerManager.scheduleAlarm(
+								requestCode = alarm.id.hashCode(),
+								hour = alarm.hour,
+								minute = alarm.minute,
+								repeatDays = alarm.repeatDays,
+								label = alarm.label,
+								alarmId = alarm.id,
+								isVibrate = alarm.isVibrate
+							)
+						} else {
+							schedulerManager.cancelAlarm(alarm.id.hashCode())
+						}
+					}
+					navController.popBackStack()
+				}
+			)
+		}
 	}
 }
 
 @Preview(showBackground = true)
 @Composable
 fun PreviewScreen() {
-	HomeScreen(onNotesClick = {}, onTodoClick = {}, onExpenseClick = {})
+	HomeScreen(onNotesClick = {}, onTodoClick = {}, onExpenseClick = {}, onAlarmClick = {})
 }

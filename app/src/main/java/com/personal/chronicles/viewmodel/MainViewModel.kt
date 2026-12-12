@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.personal.chronicles.data.ChroniclesDatabase
 import com.personal.chronicles.data.EventRepository
 import com.personal.chronicles.data.MainRepository
+import com.personal.chronicles.model.Alarm
 import com.personal.chronicles.model.Expense
 import com.personal.chronicles.model.ExpenseEvent
 import com.personal.chronicles.model.Note
@@ -23,6 +24,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 	
 	val allNotes: StateFlow<List<Note>>
 	val allTodos: StateFlow<List<Todo>>
+	val allAlarms: StateFlow<List<Alarm>>
 	val allExpenseEvents: StateFlow<List<ExpenseEvent>>
 	val allExpenseEventsWithTotals: StateFlow<List<Pair<ExpenseEvent, Double>>>
 	
@@ -32,7 +34,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 			database.noteDao(),
 			database.todoDao(),
 			database.expenseDao(),
-			database.expenseEventDao()
+			database.expenseEventDao(),
+			database.alarmDao(),
 		)
 		
 		allNotes = repository.allNotes.stateIn(
@@ -42,6 +45,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 		)
 		
 		allTodos = repository.allTodos.stateIn(
+			scope = viewModelScope,
+			started = SharingStarted.WhileSubscribed(5000),
+			initialValue = emptyList()
+		)
+		
+		allAlarms = repository.allAlarms.stateIn(
 			scope = viewModelScope,
 			started = SharingStarted.WhileSubscribed(5000),
 			initialValue = emptyList()
@@ -116,5 +125,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 	
 	fun deleteExpense(expense: Expense) = viewModelScope.launch {
 		repository.deleteExpense(expense)
+	}
+	
+	//alarm
+	fun saveAlarm(alarm: Alarm) = viewModelScope.launch {
+		repository.insertAlarm(alarm)
+	}
+	
+	fun deleteAlarm(alarm: Alarm) = viewModelScope.launch {
+		repository.deleteAlarm(alarm)
 	}
 }
